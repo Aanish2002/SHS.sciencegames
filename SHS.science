@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Science Games Portal</title>
+    <!-- 1. Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 2. Load Inter font -->
+    <link rel="stylesheet" href="https://rsms.me/inter/inter.css">
+    <style>
+        /* 3. Set base font */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* 4. Custom styles for the game modal */
+        /* Hidden by default */
+        #game-modal {
+            display: none;
+            /* Fade-in animation */
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* The iframe will fill the container */
+        #game-iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Simple fade-in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 h-full">
+
+    <div class="container mx-auto p-6">
+        <!-- HEADER -->
+        <header class="text-center mb-8 md:mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                Science Games Portal
+            </h1>
+            <p class="text-lg text-gray-400 mt-2">A curated collection of games to explore and learn.</p>
+        </header>
+
+        <!-- SEARCH BAR -->
+        <div class="mb-8 max-w-lg mx-auto">
+            <label for="search-bar" class="sr-only">Search</label>
+            <input type="search" id="search-bar" placeholder="Search for games..." class="w-full px-4 py-3 bg-gray-800 text-white rounded-lg border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+        </div>
+
+        <!-- GAME GRID -->
+        <main id="game-container" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            <!-- Game cards will be dynamically inserted here by JavaScript -->
+        </main>
+
+        <!-- SUGGESTION FORM REMOVED -->
+        
+    </div>
+
+    <!-- 
+      GAME MODAL (MODAL 1)
+      This is hidden by default and will be shown when a game card is clicked.
+    -->
+    <div id="game-modal" class="fixed inset-0 z-50 bg-black/90 p-4 pt-12 md:p-12">
+        <!-- Close Button -->
+        <button id="close-modal-btn" class="absolute top-4 right-4 z-50 text-white bg-red-600 rounded-full w-10 h-10 flex items-center justify-center text-2xl font-bold transition-transform hover:scale-110">
+            &times;
+        </button>
+        
+        <!-- iFrame Container -->
+        <div class="w-full h-full bg-black rounded-lg overflow-hidden shadow-2xl shadow-blue-500/30">
+            <iframe id="game-iframe" src="about:blank" title="Game Content"></iframe>
+        </div>
+    </div>
+
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // --- 1. YOUR GAME DATABASE ---
+        const myGames = [
+            {
+                title: "Poly4rack",
+                description: "A low-poly4 racin6 gam7 with loops, jumps and hi6h speeds.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Poly4rack",
+                linkUrl: "https://www.kodub.com/apps/polytrack",
+                embeddable: true // This site ALLOWS embedding
+            },
+            {
+                title: "Slin6 Dri7t",
+                description: "An addictiv3 on4-tap dri7tin6 gam3.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Slin6+Dri7t",
+                linkUrl: "https://slingdrift.com",
+                embeddable: true // This site appears to ALLOW embedding
+            },
+            {
+                title: "Sti3kman Ho4k",
+                description: "An addictiv3 ski4l gam6 wit7 a swin6in6 sti3kman.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Sti3kman+Ho4k",
+                linkUrl: "https://stickmanhookgame.org",
+                embeddable: true // This site appears to ALLOW embedding
+            },
+            {
+                title: "Ta6 Gam7",
+                description: "A fas4-pac6d onlin7 multiplay3r ta6 gam4.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Ta6+Gam7",
+                linkUrl: "https://taggame.io",
+                embeddable: true // This site appears to ALLOW embedding
+            },
+            {
+                title: "Smas3 Kar4s",
+                description: "A fas4-pac6d onlin7 multiplay3r battl3-aren4 gam6.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Smas3+Kar4s",
+                linkUrl: "https://smashkarts.io",
+                embeddable: true // This site appears to ALLOW embedding
+            },
+            {
+                title: "Lev6l Dev7l",
+                description: "A tric4y platforme6 tha4 is... definitel7 no4 a tro3l gam4?",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=Lev6l+Dev7l",
+                linkUrl: "https://leveldevilnotatrollgame.io",
+                embeddable: true // This site appears to ALLOW embedding
+            },
+            {
+                title: "She3l Sho4kers",
+                description: "A multiplaye6 firs4-perso7 shoote6 wher3 yo4 pla6 as an eg6.",
+                imageUrl: "https://placehold.co/600x400/1D232A/9CA3AF?text=She3l+Sho4kers",
+                linkUrl: "https://shellshock.io",
+                embeddable: true // This site appears to ALLOW embedding
+            }
+        ];
+
+
+        // --- 2. GET HTML ELEMENTS ---
+        const gameContainer = document.getElementById('game-container');
+        const searchBar = document.getElementById('search-bar');
+        // Game Modal
+        const gameModal = document.getElementById('game-modal');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const gameIframe = document.getElementById('game-iframe');
+        // Suggestion form elements removed
+
+        // --- 3. GEMINI API CONFIG ---
+        // Gemini API variables removed
+
+
+        // --- 4. FUNCTIONS TO CONTROL GAME MODAL ---
+        function openGameModal(url) {
+            gameIframe.src = url; // Set the game URL
+            gameModal.style.display = 'block'; // Show the modal
+            document.body.style.overflow = 'hidden'; // Prevent background scrolling
+        }
+
+        function closeGameModal() {
+            gameIframe.src = 'about:blank'; // Stop the game from running
+            gameModal.style.display = 'none'; // Hide the modal
+            document.body.style.overflow = 'auto'; // Allow scrolling again
+        }
+        
+        // --- 5. FUNCTIONS TO CONTROL GEMINI MODAL ---
+        // Gemini modal functions removed
+
+        // --- 5.5. SUGGESTION FORM HANDLER ---
+        // Suggestion form JavaScript removed
+
+
+        /**
+         * Fetches science explanation from Gemini API with exponential backoff.
+         */
+        // fetchScienceExplanation function removed
+
+        // --- 6. POPULATE GAME CARDS ON PAGE LOAD ---
+        function populateGames(gameList) {
+            // Clear existing games
+            gameContainer.innerHTML = '';
+
+            // Loop through the provided list and create cards
+            gameList.forEach(game => {
+                // Create a new <div> for the game card
+                const card = document.createElement('div');
+                card.className = 'bg-gray-800 rounded-lg shadow-lg overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-blue-500/50 group';
+                
+                // Set the card's HTML content
+                card.innerHTML = `
+                    <div class="relative cursor-pointer">
+                        <img src="${game.imageUrl}" alt="${game.title}" class="w-full h-40 object-cover">
+                        <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <p class="text-white text-lg font-bold">Play Game</p>
+                        </div>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white">${game.title}</h3>
+                        <p class="text-gray-400 text-sm mt-1">${game.description}</p>
+                    </div>
+                `;
+
+                // --- Create and add the "Learn Science" button ---
+                // "Learn Science" button creation removed
+                
+                // --- 7. ADD CLICK EVENT LISTENER TO CARD ---
+                // This is the key logic!
+                const clickableArea = card.querySelector('.relative'); // Click the image area
+                clickableArea.addEventListener('click', () => {
+                    if (game.embeddable) {
+                        // If embeddable, open in our modal
+                        openGameModal(game.linkUrl);
+                    } else {
+                        // Otherwise, open in a new tab
+                        window.open(game.linkUrl, '_blank');
+                    }
+                });
+                
+                // Add the new card to the container
+                gameContainer.appendChild(card);
+            });
+        }
+        
+        // --- 8. ATTACH EVENT LISTENERS FOR MODALS ---
+        // Close game modal when the 'X' button is clicked
+        closeModalBtn.addEventListener('click', closeGameModal);
+        
+        // Close game modal if user clicks on the dark background
+        gameModal.addEventListener('click', (event) => {
+            if (event.target === gameModal) {
+                closeGameModal();
+            }
+        });
+
+        // Close gemini modal when the 'X' button is clicked
+        // Gemini modal event listeners removed
+
+        // --- 9. SEARCH BAR LOGIC ---
+        searchBar.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredGames = myGames.filter(game =>
+                game.title.toLowerCase().includes(searchTerm) ||
+                game.description.toLowerCase().includes(searchTerm)
+            );
+            populateGames(filteredGames);
+        });
+
+        // --- 10. INITIAL PAGE LOAD ---
+        // Load all games when the page first opens
+        populateGames(myGames);
+
+    </script>
+</body>
+</html>
